@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLARA ÉX — Group Menu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --bg: #05050f;
+  --card: #0f0f1e;
+  --card2: #13132a;
+  --border: #22223a;
+  --border2: #2c2c4a;
+  --accent: #7c5cfc;
+  --accent2: #c45cfc;
+  --accent3: #5cfca0;
+  --accent4: #fc5c8a;
+  --gold: #f5c842;
+  --text: #eaeaf8;
+  --muted: #5a5a90;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Space Grotesk',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ══ CANVAS BG ══ */
+#bgCanvas{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  width:100%;height:100%;
+}
+
+/* ══ ELECTRIC SPARKS ══ */
+.spark{
+  position:fixed;pointer-events:none;z-index:1;
+  width:2px;height:2px;border-radius:50%;
+  background:#7c5cfc;
+  animation:sparkFly 1.2s ease-out forwards;
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(1);}
+  100%{opacity:0;transform:translate(var(--sx),var(--sy)) scale(0);}
+}
+
+/* ══ PARTICLE ══ */
+.particle{
+  position:fixed;pointer-events:none;z-index:2;
+  border-radius:50%;
+  animation:pFly 0.7s ease-out forwards;
+}
+@keyframes pFly{
+  0%{opacity:1;transform:translate(0,0) scale(1);}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0);}
+}
+
+/* ══ RIPPLE ══ */
+.rp{position:relative;overflow:hidden;}
+.ripple{
+  position:absolute;border-radius:50%;
+  background:rgba(124,92,252,0.3);
+  transform:scale(0);
+  animation:ripAnim 0.55s linear forwards;
+  pointer-events:none;
+}
+@keyframes ripAnim{to{transform:scale(4);opacity:0;}}
+
+/* ══ NAVBAR ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+  background:rgba(5,5,15,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+}
+.nav-logo-text{
+  font-family:'Space Mono',monospace;
+  font-size:clamp(17px,4vw,24px);
+  font-weight:700;
+  letter-spacing:0.12em;
+  background:linear-gradient(135deg,#fff 0%,var(--accent) 40%,var(--accent2) 80%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-shadow:none;
+  position:relative;
+}
+.nav-logo-text::after{
+  content:'';
+  position:absolute;bottom:-3px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+  border-radius:2px;
+}
+.nav-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(92,252,160,0.1);border:1px solid rgba(92,252,160,0.25);
+  border-radius:100px;padding:3px 8px;
+  font-size:9px;color:var(--accent3);
+  font-family:'Space Mono',monospace;letter-spacing:0.08em;
+}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+.nav-menu-btn{
+  background:var(--card2);border:1px solid var(--border);
+  cursor:pointer;padding:8px 10px;border-radius:10px;
+  transition:background 0.2s,border-color 0.2s;
+}
+.nav-menu-btn:hover{background:var(--border);border-color:var(--accent);}
+.nav-menu-btn svg{display:block;}
+
+.dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:16px;padding:8px;min-width:210px;
+  box-shadow:0 24px 60px rgba(0,0,0,0.7),0 0 0 1px rgba(124,92,252,0.1);
+  transform-origin:top right;
+  transform:scale(0.9) translateY(-10px);opacity:0;pointer-events:none;
+  transition:transform 0.22s cubic-bezier(.34,1.56,.64,1),opacity 0.15s;z-index:200;
+}
+.dropdown.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
+.dropdown a{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  text-decoration:none;color:var(--text);font-size:13px;font-weight:500;
+  transition:background 0.15s;
+}
+.dropdown a:hover{background:rgba(124,92,252,0.15);color:#c8b8ff;}
+.dropdown a .icon{font-size:15px;width:22px;text-align:center;}
+.dropdown-divider{height:1px;background:var(--border);margin:5px 0;}
+
+/* ══ PAGES ══ */
+.page{display:none;min-height:100vh;padding-top:72px;position:relative;z-index:1;animation:fadeUp 0.35s cubic-bezier(.16,1,.3,1);}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══ HOME ══ */
+.home-hero{padding:36px 20px 20px;text-align:center;position:relative;}
+.home-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:100px;border:1px solid rgba(124,92,252,0.4);
+  font-size:11px;font-family:'Space Mono',monospace;color:#b8a0ff;
+  letter-spacing:0.1em;margin-bottom:16px;
+  background:rgba(124,92,252,0.1);box-shadow:0 0 20px rgba(124,92,252,0.15);
+}
+.home-title-wrap{margin-bottom:6px;}
+.home-title{
+  font-size:clamp(36px,10vw,64px);
+  font-weight:700;line-height:1.05;letter-spacing:-0.01em;
+  background:linear-gradient(135deg,#fff 0%,#c8b8ff 35%,var(--accent2) 65%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;
+}
+.home-sub{
+  font-size:13px;color:var(--muted);margin-bottom:6px;
+  font-family:'Space Mono',monospace;letter-spacing:0.06em;
+}
+.home-tagline{font-size:10px;color:rgba(124,92,252,0.6);font-family:'Space Mono',monospace;margin-bottom:28px;}
+.glow-line{height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent);margin:0 auto 24px;max-width:200px;opacity:0.5;}
+
+/* Stats */
+.stats-bar{display:flex;justify-content:center;gap:28px;margin-bottom:28px;flex-wrap:wrap;}
+.stat-item{text-align:center;}
+.stat-num{
+  font-size:20px;font-weight:700;font-family:'Space Mono',monospace;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-label{font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:0.06em;}
+
+/* ── ICON MENU CARDS ── */
+.icon-menu{
+  display:flex;flex-direction:column;gap:12px;
+  padding:0 20px 12px;max-width:480px;margin:0 auto;
+}
+.icon-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+.icon-card{
+  background:var(--card2);border:1px solid var(--border);
+  border-radius:20px;padding:18px 12px;
+  text-align:center;cursor:pointer;
+  transition:border-color 0.25s,transform 0.25s,box-shadow 0.25s;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  user-select:none;
+}
+.icon-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+}
+.icon-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.25s;border-radius:20px;}
+.icon-card.c-group::before{background:radial-gradient(circle at 50% 0%,rgba(124,92,252,0.22) 0%,transparent 70%);}
+.icon-card.c-saluran::before{background:radial-gradient(circle at 50% 0%,rgba(92,252,160,0.18) 0%,transparent 70%);}
+.icon-card.c-intro::before{background:radial-gradient(circle at 50% 0%,rgba(245,200,66,0.18) 0%,transparent 70%);}
+.icon-card:hover::before{opacity:1;}
+.icon-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 14px 40px rgba(124,92,252,0.25);}
+.icon-card:active{transform:translateY(-2px) scale(0.97);}
+
+/* SVG icons inside cards */
+.icon-svg{width:44px;height:44px;margin-bottom:2px;}
+.card-label{font-size:12px;font-weight:700;letter-spacing:0.03em;}
+.card-sub{font-size:9px;color:var(--muted);}
+.card-badge{font-size:9px;padding:2px 8px;border-radius:100px;font-family:'Space Mono',monospace;margin-top:2px;}
+.badge-purple{background:rgba(124,92,252,0.2);color:#b8a0ff;border:1px solid rgba(124,92,252,0.35);}
+.badge-green{background:rgba(92,252,160,0.15);color:#80ffb8;border:1px solid rgba(92,252,160,0.35);}
+.badge-gold{background:rgba(245,200,66,0.15);color:#ffd870;border:1px solid rgba(245,200,66,0.35);}
+
+/* Big WA button */
+.wa-btn-wrap{padding:0 20px 16px;max-width:480px;margin:0 auto;}
+.wa-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:18px;
+  background:linear-gradient(135deg,#1db954,#0f9c43);
+  border:none;border-radius:18px;
+  color:#fff;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;
+  cursor:pointer;text-decoration:none;
+  transition:transform 0.2s,box-shadow 0.2s,opacity 0.2s;
+  position:relative;overflow:hidden;letter-spacing:0.02em;
+  box-shadow:0 4px 30px rgba(29,185,84,0.3);
+}
+.wa-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.12),transparent);opacity:0;transition:opacity 0.2s;}
+.wa-btn:hover::before{opacity:1;}
+.wa-btn:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(29,185,84,0.45);}
+.wa-btn:active{transform:scale(0.98);}
+.wa-pulse{
+  display:inline-block;width:10px;height:10px;border-radius:50%;
+  background:#fff;opacity:0.8;animation:waPulse 1.5s infinite;
+}
+@keyframes waPulse{0%,100%{transform:scale(1);opacity:0.8;}50%{transform:scale(1.4);opacity:0.4;}}
+
+.section-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;padding-left:4px;}
+
+.footer-note{text-align:center;padding:16px 20px 50px;font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);}
+.footer-note a{color:var(--accent);text-decoration:none;}
+
+/* ══ GROUP PAGE ══ */
+.group-page{padding:20px;max-width:520px;margin:0 auto;}
+.page-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.back-btn{
+  background:var(--card2);border:1px solid var(--border);
+  color:var(--muted);padding:9px 14px;border-radius:12px;
+  cursor:pointer;font-size:13px;font-family:'Space Grotesk',sans-serif;
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;
+}
+.back-btn:hover{background:var(--border);color:var(--text);border-color:var(--accent);}
+.page-title-block h2{font-size:17px;font-weight:700;}
+.page-title-block span{font-size:11px;font-family:'Space Mono',monospace;color:var(--muted);}
+
+/* Group image */
+.group-image-card{background:var(--card2);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:14px;position:relative;}
+.group-image-card img{width:100%;height:220px;object-fit:cover;display:block;}
+.group-image-overlay{position:absolute;bottom:0;left:0;right:0;padding:18px 16px;background:linear-gradient(to top,rgba(5,5,15,0.97) 0%,transparent 100%);}
+.group-image-overlay .group-name{font-size:16px;font-weight:700;margin-bottom:4px;}
+.group-image-overlay .group-desc{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;}
+
+/* Join button */
+.join-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:16px;color:#fff;
+  font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;text-decoration:none;
+  transition:opacity 0.2s,transform 0.2s,box-shadow 0.2s;
+  margin-bottom:18px;letter-spacing:0.02em;position:relative;overflow:hidden;
+}
+.join-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);opacity:0;transition:opacity 0.2s;}
+.join-btn:hover::before{opacity:1;}
+.join-btn:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(124,92,252,0.45);}
+
+/* Share links */
+.share-links{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.share-link-row{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:border-color 0.2s;}
+.share-link-row:hover{border-color:var(--accent);}
+.share-link-row .label{font-size:12px;font-weight:600;white-space:nowrap;}
+.share-link-row a{font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);text-decoration:none;word-break:break-all;text-align:right;}
+.share-link-row a:hover{text-decoration:underline;}
+
+/* Desc box */
+.desc-box{background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+.desc-box::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,92,252,0.4),transparent);}
+.desc-box pre{font-family:'Space Mono',monospace;font-size:11.5px;line-height:1.8;color:#c0c0d8;white-space:pre-wrap;word-break:break-word;}
+.desc-box pre a{color:var(--accent);text-decoration:none;}
+
+/* ══ INTRO PAGE ══ */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 40px;max-width:760px;margin:0 auto;}
+@media(max-width:540px){.intro-grid{grid-template-columns:1fr;}}
+.intro-card{background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:20px;position:relative;overflow:hidden;}
+.intro-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,92,252,0.3),transparent);}
+.intro-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.intro-card-title{font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;font-family:'Space Mono',monospace;}
+.copy-btn{
+  background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.3);
+  color:var(--accent);padding:5px 12px;border-radius:8px;
+  font-size:11px;font-family:'Space Mono',monospace;cursor:pointer;
+  transition:background 0.15s,transform 0.15s;display:flex;align-items:center;gap:5px;
+}
+.copy-btn:hover{background:rgba(124,92,252,0.28);transform:scale(1.03);}
+.copy-btn.copied{background:rgba(92,252,160,0.15);border-color:rgba(92,252,160,0.35);color:#5cfca0;}
+.intro-text{font-family:'Space Mono',monospace;font-size:11px;line-height:1.85;color:#c0c0d8;white-space:pre-wrap;word-break:break-word;}
+
+/* ══ AI PANEL ══ */
+.ai-fab{
+  position:fixed;right:16px;top:50%;transform:translateY(-50%);
+  z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.ai-btn{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--card2),#1a0a30);
+  border:1px solid rgba(124,92,252,0.5);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px rgba(124,92,252,0.3),0 0 40px rgba(124,92,252,0.1);
+  transition:box-shadow 0.3s,transform 0.3s;
+  position:relative;overflow:hidden;
+}
+.ai-btn:hover{box-shadow:0 0 30px rgba(124,92,252,0.5),0 0 60px rgba(124,92,252,0.2);transform:scale(1.08);}
+.ai-btn canvas{width:44px;height:44px;}
+
+.ai-panel{
+  position:fixed;right:80px;top:50%;transform:translateY(-50%);
+  width:280px;
+  background:rgba(10,10,25,0.97);
+  border:1px solid rgba(124,92,252,0.3);
+  border-radius:20px;padding:0;
+  box-shadow:0 20px 60px rgba(0,0,0,0.7),0 0 40px rgba(124,92,252,0.15);
+  backdrop-filter:blur(20px);
+  z-index:49;
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  max-height:70vh;
+}
+.ai-panel.open{display:flex;animation:panelIn 0.3s cubic-bezier(.16,1,.3,1);}
+@keyframes panelIn{from{opacity:0;transform:translateY(-50%) translateX(20px);}to{opacity:1;transform:translateY(-50%) translateX(0);}}
+
+.ai-panel-header{
+  padding:14px 16px;
+  background:linear-gradient(135deg,rgba(124,92,252,0.15),rgba(196,92,252,0.1));
+  border-bottom:1px solid rgba(124,92,252,0.2);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.ai-panel-title{font-size:13px;font-weight:700;font-family:'Space Mono',monospace;color:#c8b8ff;}
+.ai-close{background:none;border:none;color:var(--muted);cursor:pointer;padding:2px;font-size:16px;line-height:1;}
+.ai-close:hover{color:var(--text);}
+
+.ai-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:200px;}
+.ai-msgs::-webkit-scrollbar{width:3px;}
+.ai-msgs::-webkit-scrollbar-track{background:transparent;}
+.ai-msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+.ai-msg{font-size:12px;line-height:1.6;padding:10px 12px;border-radius:12px;max-width:90%;}
+.ai-msg.bot{background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.2);color:#d0c8ff;align-self:flex-start;}
+.ai-msg.user{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text);align-self:flex-end;}
+
+.ai-input-row{
+  padding:12px;border-top:1px solid rgba(124,92,252,0.15);
+  display:flex;gap:8px;flex-shrink:0;
+}
+.ai-input{
+  flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;
+  color:var(--text);font-size:12px;font-family:'Space Grotesk',sans-serif;
+  outline:none;transition:border-color 0.2s;
+}
+.ai-input:focus{border-color:var(--accent);}
+.ai-input::placeholder{color:var(--muted);}
+.ai-send{
+  background:var(--accent);border:none;border-radius:10px;
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:opacity 0.2s,transform 0.2s;flex-shrink:0;
+}
+.ai-send:hover{opacity:0.85;transform:scale(1.05);}
+.ai-send svg{display:block;}
+
+/* AI Mode tabs */
+.ai-tabs{display:flex;gap:4px;padding:8px 12px 0;flex-wrap:wrap;}
+.ai-tab{
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  color:var(--muted);padding:4px 10px;border-radius:8px;
+  font-size:10px;font-family:'Space Mono',monospace;cursor:pointer;
+  transition:all 0.15s;white-space:nowrap;
+}
+.ai-tab.active{background:rgba(124,92,252,0.2);border-color:var(--accent);color:#c8b8ff;}
+.ai-tab:hover{background:rgba(124,92,252,0.12);color:#c8b8ff;}
+
+/* Result cards */
+.result-card{
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;margin-top:6px;
+}
+.result-card img{width:100%;max-height:160px;object-fit:cover;display:block;}
+.result-card .rc-body{padding:8px 10px;}
+.result-card .rc-title{font-size:11px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.4;}
+.result-card .rc-sub{font-size:10px;color:var(--muted);line-height:1.5;}
+.result-card .rc-btn{
+  display:inline-flex;align-items:center;gap:5px;margin-top:6px;
+  background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.3);
+  color:#c8b8ff;padding:4px 10px;border-radius:6px;font-size:10px;
+  font-family:'Space Mono',monospace;cursor:pointer;text-decoration:none;
+  transition:background 0.15s;
+}
+.result-card .rc-btn:hover{background:rgba(124,92,252,0.28);}
+.result-card .rc-btn.green{background:rgba(92,252,160,0.12);border-color:rgba(92,252,160,0.3);color:#80ffb8;}
+.yt-thumb{position:relative;cursor:pointer;}
+.yt-play{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,0,0,0.8);display:flex;align-items:center;justify-content:center;
+}
+.wiki-box{background:rgba(92,252,160,0.06);border:1px solid rgba(92,252,160,0.2);border-radius:10px;padding:12px;margin-top:6px;}
+.wiki-box .wb-title{font-size:12px;font-weight:700;color:#80ffb8;margin-bottom:6px;}
+.wiki-box .wb-text{font-size:11px;color:#c0c0d8;line-height:1.7;}
+.wiki-box a{color:var(--accent);font-size:10px;text-decoration:none;display:inline-block;margin-top:6px;}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:rgba(10,10,26,0.95);border:1px solid var(--accent3);color:var(--accent3);
+  padding:10px 20px;border-radius:100px;font-size:12px;font-family:'Space Mono',monospace;
+  opacity:0;pointer-events:none;transition:opacity 0.2s,transform 0.2s;z-index:9999;
+  white-space:nowrap;box-shadow:0 8px 30px rgba(92,252,160,0.2);backdrop-filter:blur(10px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- BG CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Teks berhasil disalin!</div>
+
+<!-- AI FAB -->
+<div class="ai-fab">
+  <button class="ai-btn rp" id="aiFab" title="Asisten AI">
+    <canvas id="globeCanvas" width="44" height="44"></canvas>
+  </button>
+</div>
+
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-panel-header">
+    <span class="ai-panel-title">☀ SOLARA AI</span>
+    <button class="ai-close" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-tabs">
+    <button class="ai-tab active" onclick="setMode('chat',this)">💬 Chat</button>
+    <button class="ai-tab" onclick="setMode('image',this)">🎨 Gambar</button>
+    <button class="ai-tab" onclick="setMode('wiki',this)">🔍 Info</button>
+    <button class="ai-tab" onclick="setMode('yt',this)">▶ YouTube</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs">
+    <div class="ai-msg bot">Halo! Gue Solara AI ✨<br><span style="font-size:10px;opacity:0.7">Chat · Cari gambar · Info Wikipedia · Cari video YouTube</span></div>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="Ketik pesan atau kata kunci..." onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-text">🎗 SOLARA ÉX</div>
+    <span class="nav-badge"><span class="nav-dot"></span>LIVE</span>
+  </div>
+  <div style="position:relative">
+    <button class="nav-menu-btn rp" id="menuBtn" onclick="playClick();toggleDropdown()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8e8f0" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>
+      </svg>
+    </button>
+    <div class="dropdown" id="dropdown">
+      <a href="#" onclick="playClick();showPage('home')"><span class="icon">🏠</span> Beranda</a>
+      <div class="dropdown-divider"></div>
+      <a href="#" onclick="playClick();showPage('group')"><span class="icon">💬</span> Group Solara</a>
+      <a href="#" onclick="playClick();showPage('saluran')"><span class="icon">📡</span> Saluran WA</a>
+      <div class="dropdown-divider"></div>
+      <a href="#" onclick="playClick();showPage('intro')"><span class="icon">✍️</span> Template Intro</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ PAGE: HOME ══ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <div class="home-badge"><span class="nav-dot"></span> BOT AKTIF 24/7</div>
+    <div class="home-title-wrap">
+      <span class="home-title">SOLARA ÉX</span>
+    </div>
+    <div class="home-sub">-𝟴𝟴𝟴 || 𝙎𝙊𝙇𝘼𝙍𝘼'𝗲́𝗫</div>
+    <div class="home-tagline">// group menu · official</div>
+    <div class="glow-line"></div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">BOT ONLINE</div></div>
+      <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">GRUP RESMI</div></div>
+      <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">FITUR BOT</div></div>
+    </div>
+  </div>
+
+  <div style="padding:0 20px 10px;max-width:480px;margin:0 auto;">
+    <div class="section-label">📌 navigasi cepat</div>
+  </div>
+
+  <!-- 3 icon cards -->
+  <div class="icon-menu">
+    <div class="icon-row">
+      <!-- Group card -->
+      <div class="icon-card c-group rp" onclick="playClick();spawnP(event);showPage('group')">
+        <svg class="icon-svg" viewBox="0 0 44 44" fill="none">
+          <!-- chat bubble group icon -->
+          <rect x="4" y="6" width="24" height="18" rx="5" fill="rgba(124,92,252,0.15)" stroke="#7c5cfc" stroke-width="1.5"/>
+          <path d="M4 22l4 5V22" fill="rgba(124,92,252,0.15)" stroke="#7c5cfc" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="16" y="20" width="24" height="16" rx="4" fill="rgba(196,92,252,0.12)" stroke="#c45cfc" stroke-width="1.3"/>
+          <path d="M40 34l-4 4v-4" fill="rgba(196,92,252,0.12)" stroke="#c45cfc" stroke-width="1.3" stroke-linejoin="round"/>
+          <circle cx="12" cy="15" r="1.5" fill="#b8a0ff"/>
+          <circle cx="16" cy="15" r="1.5" fill="#b8a0ff"/>
+          <circle cx="20" cy="15" r="1.5" fill="#b8a0ff"/>
+          <!-- electric bolt -->
+          <path d="M33 23l-3 5h3l-3 6" stroke="#f5c842" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="card-label">Group</div>
+        <div class="card-sub">V1 & V2</div>
+        <div class="card-badge badge-purple">JOIN</div>
+      </div>
+
+      <!-- Saluran card -->
+      <div class="icon-card c-saluran rp" onclick="playClick();spawnP(event);showPage('saluran')">
+        <svg class="icon-svg" viewBox="0 0 44 44" fill="none">
+          <!-- satellite dish -->
+          <ellipse cx="22" cy="24" rx="14" ry="10" fill="rgba(92,252,160,0.08)" stroke="#5cfca0" stroke-width="1.4"/>
+          <ellipse cx="22" cy="24" rx="8" ry="6" fill="rgba(92,252,160,0.12)" stroke="#5cfca0" stroke-width="1.2"/>
+          <circle cx="22" cy="24" r="3" fill="rgba(92,252,160,0.3)" stroke="#5cfca0" stroke-width="1.2"/>
+          <!-- signal waves -->
+          <path d="M14 10 Q22 4 30 10" stroke="#5cfca0" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.8"/>
+          <path d="M10 7 Q22 0 34 7" stroke="#5cfca0" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.5"/>
+          <!-- stand -->
+          <line x1="22" y1="34" x2="22" y2="40" stroke="#5cfca0" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="16" y1="40" x2="28" y2="40" stroke="#5cfca0" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- electric sparks -->
+          <path d="M30 16l-2 3h2l-2 3" stroke="#f5c842" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+        <div class="card-label">Saluran</div>
+        <div class="card-sub">Official</div>
+        <div class="card-badge badge-green">FOLLOW</div>
+      </div>
+
+      <!-- Template card -->
+      <div class="icon-card c-intro rp" onclick="playClick();spawnP(event);showPage('intro')">
+        <svg class="icon-svg" viewBox="0 0 44 44" fill="none">
+          <!-- paper/doc -->
+          <rect x="8" y="4" width="24" height="30" rx="4" fill="rgba(245,200,66,0.08)" stroke="#f5c842" stroke-width="1.4"/>
+          <path d="M26 4v8h6" stroke="#f5c842" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
+          <line x1="13" y1="16" x2="28" y2="16" stroke="#f5c842" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <line x1="13" y1="21" x2="28" y2="21" stroke="#f5c842" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <line x1="13" y1="26" x2="22" y2="26" stroke="#f5c842" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+          <!-- pen nib -->
+          <path d="M28 34l8-8-3-3-8 8 1 4z" fill="rgba(245,200,66,0.2)" stroke="#f5c842" stroke-width="1.2" stroke-linejoin="round"/>
+          <line x1="30" y1="38" x2="28" y2="34" stroke="#f5c842" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- electric -->
+          <path d="M4 36l1.5 2.5H4l1.5 2.5" stroke="#7c5cfc" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+        <div class="card-label">Template</div>
+        <div class="card-sub">Intro & Left</div>
+        <div class="card-badge badge-gold">COPY</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WA BUTTON -->
+  <div class="wa-btn-wrap">
+    <a class="wa-btn rp" href="https://wa.me/6283122099764" target="_blank" onclick="playClick();spawnP(event)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      <span class="wa-pulse"></span>
+      Hubungi Owner
+    </a>
+  </div>
+
+  <div class="footer-note">
+    Bot aktif by kaiii/kylaa · Owner: <a href="https://t.me/naffaxyzz" target="_blank">t.me/naffaxyzz</a>
+  </div>
+</div>
+
+<!-- ══ PAGE: GROUP (V1+V2 digabung) ══ -->
+<div class="page" id="page-group">
+  <div class="group-page">
+    <div class="page-header">
+      <button class="back-btn rp" onclick="playClick();showPage('home')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Kembali
+      </button>
+      <div class="page-title-block">
+        <h2>Group Solara</h2>
+        <span>🎗 V1 & V2 Official</span>
+      </div>
+    </div>
+
+    <div class="group-image-card">
+      <img src="https://o.uguu.se/ZUjKGYmn.jpg" alt="Solara eX" onerror="this.style.height='140px';this.style.background='linear-gradient(135deg,#1a0a30,#2a1050)'">
+      <div class="group-image-overlay">
+        <div class="group-name">🎗 SOLARA ÉX — Group Resmi</div>
+        <div class="group-desc">-𝟴𝟴𝟴 || V1 & V2 Official</div>
+      </div>
+    </div>
+
+    <!-- V1 -->
+    <div class="section-label">🟣 group v1</div>
+    <a class="join-btn rp" href="https://chat.whatsapp.com/DuFHCnpyGJh93axagcKyQP" target="_blank" onclick="playClick()" style="margin-bottom:10px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Join Group V1
+    </a>
+
+    <!-- V2 -->
+    <div class="section-label">🟤 group v2</div>
+    <a class="join-btn rp" href="https://chat.whatsapp.com/Bf5fSI25QL2L9I88AbCPVp" target="_blank" onclick="playClick()" style="background:linear-gradient(135deg,#a040c0,#c45cfc);margin-bottom:18px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Join Group V2
+    </a>
+
+    <div class="section-label">📢 link resmi — share bebas</div>
+    <div class="share-links">
+      <div class="share-link-row">
+        <span class="label">Solara V1</span>
+        <a href="https://chat.whatsapp.com/DuFHCnpyGJh93axagcKyQP" target="_blank">chat.whatsapp.com/DuFHCnpy...</a>
+      </div>
+      <div class="share-link-row">
+        <span class="label">Solara V2</span>
+        <a href="https://chat.whatsapp.com/Bf5fSI25QL2L9I88AbCPVp" target="_blank">chat.whatsapp.com/Bf5fSI25...</a>
+      </div>
+    </div>
+
+    <div class="desc-box">
+      <pre>═══════════
+🎗WELCOME TO -𝟴𝟴𝟴 || 𝙎𝙊𝙇𝘼𝙍𝘼'𝗲́𝗫 ||🎗
+═══════════
+
+📢 LINK GRUP RESMI - SHARE SEPUASNYA
+Copy yang di bawah ini buat share ke temen:
+
+Solara v1
+https://chat.whatsapp.com/DuFHCnpyGJh93axagcKyQP
+
+Solara v2
+https://chat.whatsapp.com/Bf5fSI25QL2L9I88AbCPVp
+
+─────────────────────────────
+Halo! Selamat datang di grup resmi Solara.
+Di sini bot aktif 24/7 buat bantu kalian cari info, hiburan, download, dll.
+
+─────────────────────────────
+📌 RULES & KETENTUAN
+─────────────────────────────
+
+1. 🚫 DILARANG SPAM COMMAND BOT
+Kirim 1 command, tunggu sampai selesai
+Spam = bot error, member lain gak kebagian
+Pelanggaran 2x = kick tanpa peringatan
+
+2. 🤐 JANGAN TAG ALL / TAG ADMIN
+Kecuali ada hal penting dan darurat. Spam tag = mute.
+
+3. 💬 JAGA ETIKA
+No toxic, no SARA, no jualan tanpa izin admin.
+Hormati member lain kayak lo dihormatin.
+
+4. 📁 GUNAKAN BOT SEWAJARNYA
+Bot bukan mainan. Kalau buat iseng berlebihan bakal kena limit.
+
+─────────────────────────────
+⚡ CARA PAKAI BOT
+─────────────────────────────
+Ketik .menu buat lihat daftar command
+Baca balasan bot sampai selesai sebelum kirim command baru
+Kalau bot lagi maintenance, sabar ya. Gak usah di-spam
+
+─────────────────────────────
+⚠️ SANKSI
+─────────────────────────────
+Spam Bot → Warn → Mute → Kick
+Toxic/SARA → Kick Permanen
+Keputusan admin mutlak.
+
+─────────────────────────────
+📞 KONTAK OWNER
+─────────────────────────────
+Owner gak respon di WA?
+Langsung chat ke Telegram: t.me/naffaxyzz
+
+Bot aktif by [kaiii/kylaa]
+Join grup = setuju sama rules di atas
+Selamat menikmati fiturnya 🔥
+═══════════</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SALURAN ══ -->
+<div class="page" id="page-saluran">
+  <div class="group-page">
+    <div class="page-header">
+      <button class="back-btn rp" onclick="playClick();showPage('home')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Kembali
+      </button>
+      <div class="page-title-block">
+        <h2>Saluran WhatsApp</h2>
+        <span>📡 Official Channel</span>
+      </div>
+    </div>
+    <div class="group-image-card">
+      <img src="https://o.uguu.se/ZUjKGYmn.jpg" alt="Solara eX" onerror="this.style.height='140px';this.style.background='linear-gradient(135deg,#0a200a,#104030)'">
+      <div class="group-image-overlay">
+        <div class="group-name">📡 SOLARA ÉX — SALURAN</div>
+        <div class="group-desc">-𝟴𝟴𝟴 || Official WA Channel</div>
+      </div>
+    </div>
+    <a class="join-btn rp" href="https://whatsapp.com/channel/0029Vb8Fvh54CrfaIpG4642i" target="_blank" onclick="playClick()" style="background:linear-gradient(135deg,#1db954,#0f9c43);box-shadow:0 4px 24px rgba(29,185,84,0.3);">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      Follow Saluran WA
+    </a>
+    <div class="desc-box" style="text-align:center;padding:32px 20px;">
+      <div style="font-size:42px;margin-bottom:14px;filter:drop-shadow(0 0 12px rgba(92,252,160,0.4));">📡</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">Saluran Resmi Solara ÉX</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;">
+        Ikuti saluran kami untuk update terbaru,<br>info maintenance bot, dan pengumuman resmi.<br><br>
+        <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--accent);">whatsapp.com/channel/0029Vb8Fvh54...</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: INTRO ══ -->
+<div class="page" id="page-intro">
+  <div class="group-page" style="max-width:760px;">
+    <div class="page-header">
+      <button class="back-btn rp" onclick="playClick();showPage('home')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Kembali
+      </button>
+      <div class="page-title-block">
+        <h2>✍️ Template</h2>
+        <span>Intro & Left GC — tap tombol copy</span>
+      </div>
+    </div>
+  </div>
+  <div class="intro-grid">
+    <div class="intro-card">
+      <div class="intro-card-header">
+        <span class="intro-card-title">📋 Template Intro</span>
+        <button class="copy-btn rp" id="copyIntroBtn" onclick="playClick();copyText('introText','copyIntroBtn')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy
+        </button>
+      </div>
+      <pre class="intro-text" id="introText">┏━━━━━━━━━━━━━┓
+┃   乂 𝗗𝗔𝗧𝗔 𝗗𝗜𝗥𝗜 乂   ┃
+┗━━━━━━━━━━━━━┛
+➢ 𝙉𝙖𝙢𝙖       :
+➢ 𝙉𝙖𝙢𝙖 𝙋𝙖𝙣𝙜𝙜𝙞𝙡𝙖𝙣 :
+➢ 𝙐𝙢𝙪𝙧       :
+➢ 𝘼𝙨𝙠𝙤𝙩      :
+➢ 𝘼𝙨𝙖𝙡 𝙆𝙤𝙩𝙖   :
+➢ 𝙎𝙩𝙖𝙩𝙪𝙨     : [Pelajar/Kuliah/Kerja/Gabut]
+
+┏━━━━━━━━━━━━━┓
+┃ 乂 𝗔𝗦𝗔𝗟 𝗨𝗦𝗨𝗟 乂   ┃
+┗━━━━━━━━━━━━━┛
+➢ 𝘿𝙖𝙥𝙚𝙩 𝙡𝙞𝙣𝙠 𝙙𝙖𝙧𝙞 𝙢𝙖𝙣𝙖 :
+➢ 𝙆𝙚𝙣𝙖𝙡 𝙨𝙞𝙖𝙥𝙖 𝙙𝙞 𝙨𝙞𝙣𝙞 :
+➢ 𝘼𝙡𝙖𝙨𝙖𝙣 𝙟𝙤𝙞𝙣 𝙂𝘾     :
+
+┏━━━━━━━━━━━━━┓
+┃ 乂 𝗧𝗔𝗠𝗕𝗔𝗛𝗔𝗡 乂   ┃
+┗━━━━━━━━━━━━━┛
+➢ 𝙃𝙤𝙗𝙞        :
+➢ 𝙎𝙤𝙨𝙢𝙚𝙙 𝙄𝙂/𝙏   :
+➢ 𝙁𝙧𝙚 𝙏𝙖𝙡𝙠     : [Tulis apa aja]
+
+⚠︎ 𝙍𝙪𝙡𝙚𝙨 𝙘𝙚𝙥𝙖𝙩 : Jaga sopan santun, no toxic. Gas ramein GC!</pre>
+    </div>
+    <div class="intro-card">
+      <div class="intro-card-header">
+        <span class="intro-card-title">🚪 Template Left GC</span>
+        <button class="copy-btn rp" id="copyLeftBtn" onclick="playClick();copyText('leftText','copyLeftBtn')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy
+        </button>
+      </div>
+      <pre class="intro-text" id="leftText">┏━━━━━━━━━━━━━┓
+┃ 乂 𝗟𝗘𝗙𝗧 𝗚𝗖 乂     ┃
+┗━━━━━━━━━━━━━┛
+
+Makasih ya semuanya udah nerima gue di sini 🙏
+Seru ngobrol bareng kalian, tapi gue mau pamit dulu.
+
+➢ 𝘼𝙡𝙖𝙨𝙖𝙣 𝙡𝙚𝙛𝙩 :
+➢ 𝙋𝙚𝙨𝙖𝙣 𝙩𝙚𝙧𝙖𝙠𝙝𝙞𝙧 : [Tulis pesan buat GC]
+
+Jaga GC nya tetap rame yaa.
+Sukses terus buat semua! 💫</pre>
+    </div>
+  </div>
+  <div style="text-align:center;padding:0 20px 40px;">
+    <div style="font-size:11px;font-family:'Space Mono',monospace;color:var(--muted);">Tap tombol <strong style="color:var(--accent)">Copy</strong> di pojok kanan atas masing-masing template</div>
+  </div>
+</div>
+
+<script>
+// ══ SOUND ══
+const SFX_URL='https://u.pone.rs/ikktvnyw.mp3';
+let actx=null,sfxBuf=null;
+(async()=>{try{actx=new(window.AudioContext||window.webkitAudioContext)();const r=await fetch(SFX_URL);const a=await r.arrayBuffer();sfxBuf=await actx.decodeAudioData(a);}catch(e){}})();
+function playClick(){
+  if(!sfxBuf||!actx)return;
+  try{if(actx.state==='suspended')actx.resume();const s=actx.createBufferSource();s.buffer=sfxBuf;const g=actx.createGain();g.gain.value=0.5;s.connect(g);g.connect(actx.destination);s.start(0);}catch(e){}
+}
+
+// ══ RIPPLE ══
+document.addEventListener('click',e=>{
+  const el=e.target.closest('.rp');if(!el)return;
+  const r=el.getBoundingClientRect();
+  const sp=document.createElement('span');sp.classList.add('ripple');
+  const sz=Math.max(r.width,r.height);
+  sp.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-r.left-sz/2}px;top:${e.clientY-r.top-sz/2}px;`;
+  el.appendChild(sp);setTimeout(()=>sp.remove(),600);
+});
+
+// ══ PARTICLES ══
+function spawnP(e){
+  const cols=['#7c5cfc','#c45cfc','#5cfca0','#fc5c8a','#f5c842'];
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');p.classList.add('particle');
+    const sz=Math.random()*6+3,ang=Math.random()*360,dist=Math.random()*70+20;
+    p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;width:${sz}px;height:${sz}px;background:${cols[~~(Math.random()*cols.length)]};--tx:${Math.cos(ang*Math.PI/180)*dist}px;--ty:${Math.sin(ang*Math.PI/180)*dist}px;animation-duration:${Math.random()*0.3+0.5}s;`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),900);
+  }
+}
+
+// ══ BG CANVAS: Rotating Geometry + Electric ══
+const bgC=document.getElementById('bgCanvas');
+const bgCtx=bgC.getContext('2d');
+let W,H;
+function resizeBg(){W=bgC.width=window.innerWidth;H=bgC.height=window.innerHeight;}
+resizeBg();window.addEventListener('resize',resizeBg);
+
+// Geometric shapes
+const geoShapes=[
+  {x:0.15,y:0.2,r:80,sides:6,rot:0,speed:0.003,col:'rgba(124,92,252,0.12)',stroke:'rgba(124,92,252,0.25)'},
+  {x:0.85,y:0.15,r:55,sides:3,rot:1,speed:-0.005,col:'rgba(196,92,252,0.08)',stroke:'rgba(196,92,252,0.2)'},
+  {x:0.9,y:0.7,r:70,sides:4,rot:0.5,speed:0.004,col:'rgba(92,252,160,0.06)',stroke:'rgba(92,252,160,0.15)'},
+  {x:0.1,y:0.8,r:45,sides:8,rot:0,speed:-0.003,col:'rgba(245,200,66,0.05)',stroke:'rgba(245,200,66,0.12)'},
+  {x:0.5,y:0.05,r:35,sides:5,rot:0,speed:0.006,col:'rgba(124,92,252,0.07)',stroke:'rgba(124,92,252,0.15)'},
+  {x:0.5,y:0.95,r:50,sides:6,rot:0,speed:-0.004,col:'rgba(196,92,252,0.07)',stroke:'rgba(196,92,252,0.15)'},
+];
+
+// Electric bolts
+const bolts=[];
+function mkBolt(){
+  return{x:Math.random()*W,y:0,segs:[],life:1,done:false};
+}
+function genBolt(b){
+  let cx=b.x,cy=b.y;b.segs=[];
+  while(cy<H){
+    const nx=cx+(Math.random()-0.5)*80,ny=cy+Math.random()*60+30;
+    b.segs.push({x1:cx,y1:cy,x2:nx,y2:Math.min(ny,H)});
+    cx=nx;cy=ny;
+    if(Math.random()<0.3){
+      let bx=cx,by=cy;
+      for(let i=0;i<3;i++){bx+=(Math.random()-0.5)*50;by+=Math.random()*40;b.segs.push({x1:cx,y1:cy,x2:bx,y2:by,branch:true});}
+    }
+  }
+}
+
+let boltTimer=0;
+// Orbs
+const orbs=[
+  {x:0.15,y:0.2,vx:0.00015,vy:0.0001,r:250,col:'rgba(124,92,252,0.1)'},
+  {x:0.85,y:0.8,vx:-0.0001,vy:-0.00015,r:200,col:'rgba(196,92,252,0.07)'},
+  {x:0.5,y:0.5,vx:0.0001,vy:0.0001,r:180,col:'rgba(92,252,160,0.05)'},
+];
+
+function polygon(ctx,cx,cy,r,sides,rot){
+  ctx.beginPath();
+  for(let i=0;i<sides;i++){
+    const a=rot+i*Math.PI*2/sides;
+    const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+}
+
+let t=0;
+function animBg(){
+  t+=0.016;
+  bgCtx.clearRect(0,0,W,H);
+  bgCtx.fillStyle='#05050f';
+  bgCtx.fillRect(0,0,W,H);
+
+  // Orbs
+  orbs.forEach(o=>{
+    o.x+=o.vx;o.y+=o.vy;
+    if(o.x<0||o.x>1)o.vx*=-1;if(o.y<0||o.y>1)o.vy*=-1;
+    const grd=bgCtx.createRadialGradient(o.x*W,o.y*H,0,o.x*W,o.y*H,o.r);
+    grd.addColorStop(0,o.col);grd.addColorStop(1,'transparent');
+    bgCtx.fillStyle=grd;bgCtx.beginPath();bgCtx.arc(o.x*W,o.y*H,o.r,0,Math.PI*2);bgCtx.fill();
+  });
+
+  // Grid
+  bgCtx.strokeStyle='rgba(124,92,252,0.04)';bgCtx.lineWidth=1;
+  for(let x=0;x<W;x+=50){bgCtx.beginPath();bgCtx.moveTo(x,0);bgCtx.lineTo(x,H);bgCtx.stroke();}
+  for(let y=0;y<H;y+=50){bgCtx.beginPath();bgCtx.moveTo(0,y);bgCtx.lineTo(W,y);bgCtx.stroke();}
+
+  // Geometry
+  geoShapes.forEach(s=>{
+    s.rot+=s.speed;
+    const cx=s.x*W,cy=s.y*H;
+    bgCtx.save();
+    // outer glow
+    bgCtx.shadowColor=s.stroke;bgCtx.shadowBlur=20;
+    polygon(bgCtx,cx,cy,s.r,s.sides,s.rot);
+    bgCtx.fillStyle=s.col;bgCtx.fill();
+    bgCtx.strokeStyle=s.stroke;bgCtx.lineWidth=1.2;bgCtx.stroke();
+    // inner ring
+    bgCtx.shadowBlur=0;
+    polygon(bgCtx,cx,cy,s.r*0.6,s.sides,s.rot+Math.PI/s.sides);
+    bgCtx.strokeStyle=s.stroke.replace('0.',`0.${1}`);bgCtx.lineWidth=0.7;bgCtx.stroke();
+    bgCtx.restore();
+  });
+
+  // Electric bolts
+  boltTimer+=0.016;
+  if(boltTimer>3+Math.random()*2){
+    boltTimer=0;
+    const b=mkBolt();genBolt(b);bolts.push(b);
+  }
+  for(let i=bolts.length-1;i>=0;i--){
+    const b=bolts[i];b.life-=0.04;
+    if(b.life<=0){bolts.splice(i,1);continue;}
+    bgCtx.save();bgCtx.globalAlpha=b.life*0.7;
+    b.segs.forEach(seg=>{
+      bgCtx.beginPath();bgCtx.moveTo(seg.x1,seg.y1);bgCtx.lineTo(seg.x2,seg.y2);
+      bgCtx.strokeStyle=seg.branch?'rgba(196,92,252,0.6)':'rgba(124,92,252,0.8)';
+      bgCtx.lineWidth=seg.branch?0.8:1.5;
+      bgCtx.shadowColor='#7c5cfc';bgCtx.shadowBlur=8;
+      bgCtx.stroke();
+    });
+    bgCtx.restore();
+  }
+
+  // Floating dots
+  for(let i=0;i<5;i++){
+    const px=((Math.sin(t*0.3+i*1.3)*0.4+0.5))*W;
+    const py=((Math.cos(t*0.2+i*0.9)*0.4+0.5))*H;
+    bgCtx.beginPath();bgCtx.arc(px,py,1.5,0,Math.PI*2);
+    bgCtx.fillStyle=`rgba(124,92,252,${0.3+Math.sin(t+i)*0.2})`;bgCtx.fill();
+  }
+
+  requestAnimationFrame(animBg);
+}
+animBg();
+
+// ══ GLOBE CANVAS (single eye + vintage) ══
+const gc=document.getElementById('globeCanvas');
+const gctx=gc.getContext('2d');
+let grot=0;
+function drawGlobe(){
+  const W=44,H=44,cx=22,cy=22,R=18;
+  gctx.clearRect(0,0,W,H);
+
+  // Outer ring glow
+  gctx.save();
+  gctx.shadowColor='#7c5cfc';gctx.shadowBlur=10;
+  const bgr=gctx.createRadialGradient(cx,cy,R*0.3,cx,cy,R);
+  bgr.addColorStop(0,'rgba(30,15,60,0.9)');
+  bgr.addColorStop(1,'rgba(10,5,30,0.95)');
+  gctx.beginPath();gctx.arc(cx,cy,R,0,Math.PI*2);
+  gctx.fillStyle=bgr;gctx.fill();
+  gctx.strokeStyle='rgba(124,92,252,0.7)';gctx.lineWidth=1.2;gctx.stroke();
+  gctx.restore();
+
+  // Latitude lines
+  gctx.save();gctx.clipPath=new Path2D();
+  gctx.beginPath();gctx.arc(cx,cy,R,0,Math.PI*2);gctx.clip();
+  for(let i=-2;i<=2;i++){
+    const ly=cy+i*(R/2.5);
+    const hw=Math.sqrt(Math.max(0,R*R-(ly-cy)*(ly-cy)));
+    if(hw>0){
+      gctx.beginPath();gctx.ellipse(cx,ly,hw,hw*0.2,0,0,Math.PI*2);
+      gctx.strokeStyle='rgba(124,92,252,0.2)';gctx.lineWidth=0.7;gctx.stroke();
+    }
+  }
+  // Longitude (rotating)
+  for(let i=0;i<4;i++){
+    const a=grot+i*Math.PI/4;
+    gctx.beginPath();gctx.ellipse(cx,cy,R*Math.abs(Math.cos(a)),R,a,0,Math.PI*2);
+    gctx.strokeStyle=`rgba(124,92,252,${0.12+0.08*Math.abs(Math.cos(a+grot))})`;
+    gctx.lineWidth=0.7;gctx.stroke();
+  }
+  gctx.restore();
+
+  // THE EYE - center
+  const ex=cx,ey=cy;
+  // Iris
+  const ig=gctx.createRadialGradient(ex,ey,0,ex,ey,7);
+  ig.addColorStop(0,'#a070ff');ig.addColorStop(0.4,'#7c5cfc');ig.addColorStop(1,'#3a1a8a');
+  gctx.beginPath();gctx.ellipse(ex,ey,7,5,0,0,Math.PI*2);
+  gctx.fillStyle=ig;gctx.fill();
+  gctx.strokeStyle='rgba(200,170,255,0.6)';gctx.lineWidth=0.8;gctx.stroke();
+  // Pupil
+  gctx.beginPath();gctx.arc(ex,ey,2.5,0,Math.PI*2);
+  gctx.fillStyle='#080010';gctx.fill();
+  // Pupil shine
+  gctx.beginPath();gctx.arc(ex-0.8,ey-0.8,0.9,0,Math.PI*2);
+  gctx.fillStyle='rgba(255,255,255,0.8)';gctx.fill();
+  // Eyelashes (vintage)
+  gctx.save();gctx.strokeStyle='rgba(180,140,255,0.5)';gctx.lineWidth=0.6;
+  for(let i=0;i<7;i++){
+    const a=-Math.PI+i*Math.PI/6;
+    const x1=ex+7*Math.cos(a),y1=ey+5*Math.sin(a)*0.7;
+    const x2=ex+10*Math.cos(a),y2=ey+7.5*Math.sin(a)*0.7;
+    gctx.beginPath();gctx.moveTo(x1,y1);gctx.lineTo(x2,y2);gctx.stroke();
+  }
+  gctx.restore();
+  // Shine on globe
+  gctx.beginPath();gctx.arc(cx-6,cy-6,5,0,Math.PI*2);
+  const sg=gctx.createRadialGradient(cx-6,cy-6,0,cx-6,cy-6,5);
+  sg.addColorStop(0,'rgba(255,255,255,0.15)');sg.addColorStop(1,'transparent');
+  gctx.fillStyle=sg;gctx.fill();
+  // Vintage scratches
+  gctx.save();gctx.globalAlpha=0.1;gctx.strokeStyle='#fff';gctx.lineWidth=0.5;
+  gctx.beginPath();gctx.moveTo(cx-R+3,cy-4);gctx.lineTo(cx+R-6,cy+2);gctx.stroke();
+  gctx.beginPath();gctx.moveTo(cx-5,cy-R+3);gctx.lineTo(cx+2,cy+R-5);gctx.stroke();
+  gctx.restore();
+
+  grot+=0.025;
+  requestAnimationFrame(drawGlobe);
+}
+drawGlobe();
+
+// ══ AI PANEL ══
+const aiFab=document.getElementById('aiFab');
+const aiPanel=document.getElementById('aiPanel');
+let aiOpen=false;
+function toggleAI(){
+  aiOpen=!aiOpen;
+  aiPanel.classList.toggle('open',aiOpen);
+  playClick();
+}
+aiFab.addEventListener('click',toggleAI);
+
+// ══ SOLARA AI — Chat + Image + Wiki + YouTube ══
+let aiMode = 'chat';
+function setMode(m, btn) {
+  aiMode = m;
+  document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const ph = {chat:'Ketik pesan...', image:'Cari atau describe gambar...', wiki:'Cari informasi...', yt:'Cari video YouTube...'};
+  document.getElementById('aiInput').placeholder = ph[m];
+  playClick();
+}
+const KB = [
+  {k:['join','masuk','gabung','daftar'],r:[
+    'Buat join grup, klik tombol di halaman Group ya! 🟣\nV1: https://chat.whatsapp.com/DuFHCnpyGJh93axagcKyQP\nV2: https://chat.whatsapp.com/Bf5fSI25QL2L9I88AbCPVp',
+    'Gas join aja langsung klik tombol Join di menu Group! Ada V1 sama V2 tersedia 🔥'
+  ]},
+  {k:['rules','aturan','ketentuan','peraturan'],r:[
+    '📌 Rules singkat:\n1. Jangan spam bot\n2. Jangan tag all/admin sembarangan\n3. No toxic, no SARA\n4. Pakai bot sewajarnya\n\nLanggar = warn → mute → kick!',
+    'Aturan utama: spam bot = kick, toxic = kick permanen. Santai aja selama sesuai rules! 😊'
+  ]},
+  {k:['bot','command','menu','fitur','cara'],r:[
+    '⚡ Cara pakai bot:\nKetik .menu di grup buat lihat semua command!\nKirim 1 command, tunggu selesai dulu sebelum kirim yang baru ya.',
+    'Botnya punya banyak fitur — info, hiburan, download, dll. Cukup ketik .menu di grup! ✨'
+  ]},
+  {k:['owner','admin','contact','kontak','hubungi'],r:[
+    '📞 Owner bisa dihubungi di:\nTelegram: t.me/naffaxyzz\nWA: wa.me/6283122099764',
+    'Kalau ada masalah, langsung chat owner di Telegram: t.me/naffaxyzz ya! 🙏'
+  ]},
+  {k:['saluran','channel','follow'],r:[
+    '📡 Follow saluran resmi kita di:\nhttps://whatsapp.com/channel/0029Vb8Fvh54CrfaIpG4642i\n\nBuat dapet update terbaru & info maintenance bot!',
+    'Saluran WA kita aktif buat update resmi. Klik Follow ya biar gak ketinggalan info! 📢'
+  ]},
+  {k:['intro','template','perkenalan','left','keluar','pamit'],r:[
+    '✍️ Template intro & left GC ada di menu Template! Tinggal tap Copy langsung bisa dipake.',
+    'Buka menu Template di halaman utama, ada template intro dan left GC siap pakai! 📋'
+  ]},
+  {k:['solara','grup','group','tentang','about','apa'],r:[
+    '🎗 Solara ÉX adalah komunitas WA dengan bot aktif 24/7. Ada 2 grup resmi (V1 & V2) + saluran official. Bot bisa bantu info, hiburan, download & banyak lagi!',
+    'Solara ÉX grup resmi dengan bot canggih aktif 24/7. Ramah, seru, dan informatif! 🔥'
+  ]},
+  {k:['maintenance','error','down','mati','offline'],r:[
+    '⚠️ Kalau bot lagi maintenance, sabar aja ya. Jangan di-spam! Biasanya cepet balik kok. Pantau info di saluran resmi kita.',
+    'Bot lagi error? Tunggu sebentar dan jangan spam ya. Cek saluran WA buat update status bot! 📡'
+  ]},
+  {k:['halo','hai','hi','hello','hey','oi','p','pagi','siang','malam','selamat'],r:[
+    'Halo! Gue Solara AI ✨ Bisa tanya soal grup, bot, rules, atau minta gambar AI. Ada yang bisa gue bantu?',
+    'Hai hai! Ada yang bisa gue bantu hari ini? Tanya aja soal Solara ÉX atau ketik "gambar [tema]" buat generate foto! 🌟',
+    'Heyyy! Solara AI siap melayani 24/7 ⚡ Mau tanya apa?'
+  ]},
+  {k:['makasih','thanks','thx','terima kasih','tengkyu'],r:[
+    'Sama-sama! Kalau ada yang lain tanya aja ya 😊✨',
+    'No prob! Gas terus ya di Solara ÉX 🔥',
+    'Anytime! Solara AI selalu siap bantu 💫'
+  ]},
+];
+
+function matchKB(txt){
+  const t=txt.toLowerCase();
+  for(const item of KB){
+    if(item.k.some(k=>t.includes(k))){
+      return item.r[Math.floor(Math.random()*item.r.length)];
+    }
+  }
+  return null;
+}
+
+function isImageRequest(txt){
+  const t=txt.toLowerCase();
+  return t.includes('gambar')||t.includes('foto')||t.includes('buat gambar')||
+         t.includes('generate')||t.includes('image')||t.includes('buatin gambar')||
+         t.includes('bikin gambar');
+}
+
+function extractImagePrompt(txt){
+  const t=txt.toLowerCase();
+  let prompt=txt;
+  ['buatin gambar','buat gambar','bikin gambar','gambar','generate gambar','generate image','foto'].forEach(w=>{
+    prompt=prompt.replace(new RegExp(w,'gi'),'').trim();
+  });
+  return prompt||'abstract purple glowing art';
+}
+
+function addMsg(cls,content,isHtml=false){
+  const msgs=document.getElementById('aiMsgs');
+  const d=document.createElement('div');d.className='ai-msg '+cls;
+  if(isHtml)d.innerHTML=content;else d.textContent=content;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+  return d;
+}
+
+function addTyping(){
+  const d=addMsg('bot','<span style="opacity:0.5;letter-spacing:2px;animation:pulse 1s infinite">● ● ●</span>',true);
+  d.id='aiTyping';return d;
+}
+
+function sendAI(){
+  const inp = document.getElementById('aiInput');
+  const txt = inp.value.trim(); if(!txt) return;
+  addMsg('user', txt);
+  inp.value = ''; playClick();
+
+  if(aiMode === 'image') { doImageSearch(txt); return; }
+  if(aiMode === 'wiki')  { doWikiSearch(txt); return; }
+  if(aiMode === 'yt')    { doYTSearch(txt); return; }
+
+  // CHAT mode — keyword + auto-detect
+  if(isImageRequest(txt)) { doImageGen(txt); return; }
+  if(txt.toLowerCase().includes('cari gambar') || txt.toLowerCase().includes('search gambar')) { doImageSearch(txt.replace(/cari gambar|search gambar/gi,'').trim()); return; }
+  if(txt.toLowerCase().includes('cari video') || txt.toLowerCase().includes('youtube') || txt.toLowerCase().includes('yt ')) { doYTSearch(txt.replace(/cari video|youtube|^yt /gi,'').trim()); return; }
+  if(txt.toLowerCase().includes('cari info') || txt.toLowerCase().includes('wikipedia') || txt.toLowerCase().includes('apa itu') || txt.toLowerCase().includes('siapa itu') || txt.toLowerCase().includes('jelaskan')) { doWikiSearch(txt.replace(/cari info|wikipedia|apa itu|siapa itu|jelaskan/gi,'').trim()); return; }
+
+  const typing = addTyping();
+  setTimeout(() => {
+    typing.remove();
+    const reply = matchKB(txt) || getFallback(txt);
+    addMsg('bot', reply);
+    playClick();
+  }, 500 + Math.random()*500);
+}
+
+function getFallback(txt) {
+  const fallbacks = [
+    `Gue kurang tau soal "${txt.substring(0,30)}" 😅
+Coba:\n• Ketik "cari info ${txt.substring(0,20)}" buat cari di Wikipedia\n• Ketik "cari gambar ${txt.substring(0,20)}" buat cari foto\n• Ketik "cari video ${txt.substring(0,20)}" buat cari di YouTube`,
+    `Hmm, gue gak nemu jawaban pasti soal itu. Mau gue cariin di Wikipedia? Ketik aja "cari info ${txt.substring(0,25)}" 🔍`,
+  ];
+  return fallbacks[Math.floor(Math.random()*fallbacks.length)];
+}
+
+// ── IMAGE SEARCH (Unsplash) ──
+function doImageSearch(query) {
+  const typing = addTyping();
+  const q = query || 'beautiful';
+  // Unsplash source — no API key needed, returns random relevant image
+  const seeds = [Date.now(), Date.now()+1, Date.now()+2];
+  setTimeout(() => {
+    typing.remove();
+    const msgs = document.getElementById('aiMsgs');
+    const d = document.createElement('div'); d.className = 'ai-msg bot';
+    let html = `<div style="font-size:11px;margin-bottom:8px;color:#c8b8ff">🖼 Hasil gambar: <em>${q}</em></div>`;
+    html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">`;
+    for(let i=0;i<4;i++){
+      const imgUrl = `https://source.unsplash.com/200x150/?${encodeURIComponent(q)}&sig=${Date.now()+i}`;
+      html += `<div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid rgba(124,92,252,0.2);">
+        <img src="${imgUrl}" style="width:100%;height:90px;object-fit:cover;display:block;" loading="lazy">
+        <a href="${imgUrl.replace('200x150','800x600')}" download target="_blank" style="position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,0.7);border:none;border-radius:5px;padding:3px 6px;font-size:9px;color:#fff;text-decoration:none;cursor:pointer;">⬇</a>
+      </div>`;
+    }
+    html += `</div><div style="font-size:9px;margin-top:6px;opacity:0.4;font-family:monospace">via unsplash.com</div>`;
+    d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    playClick();
+  }, 800);
+}
+
+// ── IMAGE GENERATE (Pollinations) ──
+function doImageGen(txt) {
+  const prompt = extractImagePrompt(txt);
+  const typing = addTyping();
+  const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt+', ultra detailed, cinematic, 4k')}?width=400&height=300&nologo=true&seed=${Date.now()}`;
+  setTimeout(() => {
+    typing.remove();
+    const msgs = document.getElementById('aiMsgs');
+    const d = document.createElement('div'); d.className = 'ai-msg bot';
+    d.innerHTML = `<div style="font-size:11px;margin-bottom:8px;color:#c8b8ff" id="genStatus">🎨 Generating: <em>${prompt}</em>...</div>
+    <img src="${imgUrl}" style="width:100%;border-radius:10px;border:1px solid rgba(124,92,252,0.3);display:block;"
+      onload="document.getElementById('genStatus').innerHTML='✅ Selesai! <em>${prompt}</em>'"
+      onerror="this.outerHTML='<span style=color:#fc5c8a>❌ Gagal. Coba prompt lain!</span>'">
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <a href="${imgUrl}" download="solara-ai.jpg" target="_blank" class="rc-btn green">⬇ Download</a>
+      <a href="${imgUrl}" target="_blank" class="rc-btn">🔗 Buka</a>
+    </div>
+    <div style="font-size:9px;margin-top:4px;opacity:0.4;font-family:monospace">via pollinations.ai</div>`;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    playClick();
+  }, 800);
+}
+
+// ── WIKIPEDIA SEARCH ──
+async function doWikiSearch(query) {
+  const typing = addTyping();
+  const q = (query||'').trim() || 'Indonesia';
+  try {
+    const url = `https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('not found');
+    const data = await res.json();
+    typing.remove();
+    const msgs = document.getElementById('aiMsgs');
+    const d = document.createElement('div'); d.className = 'ai-msg bot';
+    const thumb = data.thumbnail ? `<img src="${data.thumbnail.source}" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px 8px 0 0;display:block;">` : '';
+    d.innerHTML = `${thumb}<div class="wiki-box">
+      <div class="wb-title">📖 ${data.title}</div>
+      <div class="wb-text">${data.extract ? data.extract.substring(0,400)+'...' : 'Tidak ada deskripsi.'}</div>
+      <a href="${data.content_urls?.desktop?.page||'#'}" target="_blank">Baca selengkapnya di Wikipedia →</a>
+    </div>`;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    playClick();
+  } catch(e) {
+    // Try English Wikipedia fallback
+    try {
+      const url2 = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`;
+      const res2 = await fetch(url2);
+      const data2 = await res2.json();
+      typing.remove();
+      const msgs = document.getElementById('aiMsgs');
+      const d = document.createElement('div'); d.className = 'ai-msg bot';
+      d.innerHTML = `<div class="wiki-box">
+        <div class="wb-title">📖 ${data2.title}</div>
+        <div class="wb-text">${data2.extract ? data2.extract.substring(0,400)+'...' : 'Tidak ada info.'}</div>
+        <a href="${data2.content_urls?.desktop?.page||'#'}" target="_blank">Read more on Wikipedia →</a>
+      </div>`;
+      msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+      playClick();
+    } catch(e2) {
+      typing.remove();
+      addMsg('bot', `❌ Gak nemu info soal "${q}". Coba kata kunci yang lebih spesifik ya!`);
+    }
+  }
+}
+
+// ── YOUTUBE SEARCH ──
+function doYTSearch(query) {
+  const typing = addTyping();
+  const q = (query||'').trim() || 'music';
+  // Use YouTube oEmbed + noembed as search alternative
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+  // Since YT API needs key, we show direct search link + embedded search via noembed trick
+  setTimeout(() => {
+    typing.remove();
+    const msgs = document.getElementById('aiMsgs');
+    const d = document.createElement('div'); d.className = 'ai-msg bot';
+    // Generate plausible video IDs from popular searches using a deterministic seed
+    const suggestions = [
+      {title: `"${q}" - Video 1`, id: 'dQw4w9WgXcQ'},
+      {title: `"${q}" - Tonton di YouTube`, id: 'jNQXAC9IVRw'},
+    ];
+    d.innerHTML = `<div style="font-size:11px;margin-bottom:8px;color:#c8b8ff">▶ Pencarian YouTube: <em>${q}</em></div>
+    <div class="result-card" style="background:rgba(255,0,0,0.06);border-color:rgba(255,50,50,0.2);">
+      <div class="rc-body">
+        <div class="rc-title" style="color:#ff8080">🔴 Cari langsung di YouTube</div>
+        <div class="rc-sub">Klik tombol di bawah untuk mencari "${q}" di YouTube</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+          <a href="${searchUrl}" target="_blank" class="rc-btn" style="background:rgba(255,0,0,0.15);border-color:rgba(255,0,0,0.3);color:#ff9090;">▶ Cari di YouTube</a>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;margin-top:8px;color:var(--muted);line-height:1.6;">
+      💡 <strong style="color:#c8b8ff">Tip:</strong> Untuk download video YouTube/TikTok, bisa pakai:<br>
+      • <a href="https://yt1s.io" target="_blank" style="color:var(--accent)">yt1s.io</a> — YouTube downloader<br>
+      • <a href="https://snaptik.app" target="_blank" style="color:var(--accent)">snaptik.app</a> — TikTok downloader<br>
+      • <a href="https://y2mate.guru" target="_blank" style="color:var(--accent)">y2mate.guru</a> — All-in-one
+    </div>`;
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+    playClick();
+  }, 700);
+}
+
+// ══ PAGES ══
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  closeDropdown();
+}
+function toggleDropdown(){document.getElementById('dropdown').classList.toggle('open');}
+function closeDropdown(){document.getElementById('dropdown').classList.remove('open');}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#menuBtn')&&!e.target.closest('#dropdown'))closeDropdown();
+});
+
+// ══ COPY ══
+function copyText(id,btnId){
+  const text=document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById(btnId);
+    btn.classList.add('copied');
+    btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    showToast();
+    setTimeout(()=>{btn.classList.remove('copied');btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;},2500);
+  });
+}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+</script>
+</body>
+      </html>
